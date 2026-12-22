@@ -426,13 +426,24 @@ function find(q){const n=norm(q);if(!n)return[];const w=n.split(' '),j=n.replace
   return S.map(s=>{const sq=s.nt.replace(/ /g,'');let r=0;if(s.nt===n)r=9;else if(s.nt.startsWith(n)||sq.startsWith(j))r=8;else if((' '+s.nt).includes(' '+n))r=7;else if(sq.includes(j)&&j.length>2)r=5;else if(w.every(x=>(' '+s.nt).includes(' '+x)))r=4;return[r,s]})
     .filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].t.localeCompare(b[1].t)).map(x=>x[1]).filter(s=>!seen.has(s.t)&&seen.add(s.t)).slice(0,30)}
 function opts(show){const o=$('opts');o.hidden=!show;$('q').setAttribute('aria-expanded',!!show);if(!show){$('q').removeAttribute('aria-activedescendant');return}
-  o.replaceChildren(...(list.length?list.map((s,j)=>{const li=el('li',s.t);li.id='o'+j;li.setAttribute('role','option');li.setAttribute('aria-selected',j===cur);li.onpointerdown=e=>e.preventDefault();li.onclick=()=>choose(s);return li}):[el('li','Not in the song list. Try another spelling.','no')]));
+  o.replaceChildren(...(list.length?list.map((s,j)=>{const li=el('li',s.t);li.id='o'+j;li.setAttribute('role','option');li.setAttribute('aria-selected',j===cur);return li}):[el('li','Not in the song list. Try another spelling.','no')]));
   if(list.length){$('q').setAttribute('aria-activedescendant','o'+cur);$('o'+cur).scrollIntoView({block:'nearest'})}}
-function choose(s){pick=G.song.t===s.t?G.song:s;   // two songs can share a name
-  $('q').value=s.t;$('go').disabled=false;opts(false)}
+function setPick(s){pick=G.song.t===s.t?G.song:s;$('go').disabled=false}   // two songs can share a name
+let tap=null,chosen=0;
+function choose(s,touch){if(touch)$('q').blur();setPick(s);chosen=touch?Date.now():0;$('q').value=s.t;opts(false)}
+// Picking a suggestion. On a phone the keyboard can close, and take the list with it, before 'click' arrives, so a tap counts when the finger lifts; a drag only scrolls.
+{const O=$('opts'),at=e=>{const li=e.target.closest('li[role=option]');return li&&list[+li.id.slice(1)]};
+O.addEventListener('touchstart',e=>{const t=e.touches[0];tap={s:at(e),x:t.clientX,y:t.clientY}},{passive:true});
+O.addEventListener('touchmove',e=>{const t=e.touches[0];if(tap&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10)tap.s=null},{passive:true});
+O.addEventListener('touchend',e=>{const s=tap?.s;tap=null;if(s){e.preventDefault();choose(s,true)}});
+O.addEventListener('touchcancel',()=>{tap=null});
+O.addEventListener('mousedown',e=>e.preventDefault());O.addEventListener('click',e=>{const s=at(e);if(s)choose(s)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#f'))opts(false)})}
 function clearGuess(){pick=null;$('q').value='';$('go').disabled=true;opts(false)}
-$('q').oninput=()=>{pick=null;$('go').disabled=true;cur=0;list=find($('q').value);opts($('q').value.trim())};
-$('q').onfocus=()=>{if($('q').value&&!pick){list=find($('q').value);opts(true)}};$('q').onblur=()=>opts(false);
+$('q').oninput=()=>{const v=$('q').value;if(tap||pick&&v===pick.t)return;
+  if(pick&&Date.now()-chosen<400){$('q').value=pick.t;return}   // the keyboard putting its half-typed word back
+  pick=null;$('go').disabled=true;cur=0;list=find(v);const x=v.trim()&&list.find(s=>s.nt===norm(v));if(x)setPick(x);opts(v.trim())};
+$('q').onfocus=()=>{if($('q').value&&!pick){list=find($('q').value);opts(true)}};$('q').onblur=()=>setTimeout(()=>{if(!tap&&document.activeElement!==$('q'))opts(false)},200);
 $('q').onkeydown=e=>{if($('opts').hidden||!list.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:list.length-1))%list.length;opts(true)}else if(e.key==='Enter'){e.preventDefault();choose(list[cur])}else if(e.key==='Escape')opts(false)};
 $('f').onsubmit=e=>{e.preventDefault();if(pick){$('q').blur();play(pick.i)}};
 $('skip').onclick=()=>play(-1);
