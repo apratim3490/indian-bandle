@@ -142,7 +142,7 @@ main{padding-block:0 32px}
 .steps i{display:block;height:8px;border-radius:4px;background:var(--wine2);margin-bottom:5px}
 .steps .now i{background:var(--gold)}.steps .now{color:var(--gold);font-weight:700}
 .steps .miss i{background:var(--bad)}.steps .skip i{background:var(--line)}.steps .hit i{background:var(--teal)}.steps .hit{color:#7fe6dc;font-weight:700}
-.deck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:14px 0 12px}
+.deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:10px 0 12px}
 #play{width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--wine);display:grid;place-items:center;box-shadow:0 4px 0 #c27800}
 #play:active{transform:translateY(3px);box-shadow:0 1px 0 #c27800}
 #play:disabled{background:var(--wine2);color:var(--soft);box-shadow:none;cursor:default}
@@ -151,8 +151,8 @@ main{padding-block:0 32px}
 .bar{height:8px;border-radius:4px;background:var(--wine2);overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--gold)}
 #line{margin:0 0 6px;font-weight:600;line-height:1.25}
 .deck small{font-size:14px;color:var(--soft)}
-.year{font:400 28px/1 "Rozha One",Georgia,serif;color:var(--gold);text-align:right}
-.year small{display:block;font:400 14px/1.3 Mukta,sans-serif;color:var(--soft)}
+.by{margin:12px 0 0;font:400 23px/1.15 "Rozha One",Georgia,serif;color:var(--gold);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.by small{font:400 14px/1.3 Mukta,sans-serif;color:var(--soft)}#which{margin-left:auto}
 .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .info>div,.cmp span{border-radius:10px;border:2px solid var(--line);padding:7px 9px 8px;line-height:1.2;overflow-wrap:break-word}
 .info small{display:block;font-size:14px;color:var(--soft)}
@@ -182,16 +182,16 @@ form{position:relative;display:grid;gap:10px;margin:0}
 </style>
 <main class="wrap">
   <ol class="steps" id="steps"></ol>
+  <p class="by" id="byline"><small>Music by</small> <span id="by"></span><small id="which"></small></p>
   <div class="deck">
     <button id="play" aria-label="Play" disabled></button>
     <div><p id="line" aria-live="polite">Tuning up</p><div class="bar" id="bar"><b id="prog"></b></div><small id="wait"></small></div>
-    <div class="year"><span id="yr"></span><small id="which"></small></div>
   </div>
   <div class="info" id="info" role="group" aria-label="Info clues"></div>
   <div class="boxes" id="boxes" hidden></div>
   <form id="f" autocomplete="off">
     <ul id="opts" role="listbox" aria-label="Matching songs" hidden></ul>
-    <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="opts" aria-label="Your guess" placeholder="Name the song or its film" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="opts" aria-label="Your guess" placeholder="Name the song" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
     <div class="row"><button type="button" class="btn sec" id="skip"></button><button class="btn pri" id="go" disabled>Guess</button></div>
   </form>
   <style>
@@ -234,11 +234,10 @@ form{position:relative;display:grid;gap:10px;margin:0}
 </main>
 
 <dialog id="dHelp" aria-labelledby="hH"><h2 id="hH" tabindex="-1" autofocus style="outline:none">How to play</h2>
-  <p>One Hindi song, six tries. You always get the year. Every skip or wrong guess gives you the next cue.</p>
-  <p><b>Clues first</b></p><ol><li>Composer</li><li>Singer</li><li>Film (or its stars, if the song and film share a name)</li></ol>
-  <p><b>Then the music</b></p><ol start="4"><li>Beat and bass</li><li>The band</li><li>The voice</li></ol>
-  <p>A wrong guess is compared with the answer. <b>&#10003; Green</b> is a match, <b>~ yellow</b> means some of the same names, <b>&#10005; plain</b> is no match. A green clue is yours, so the music starts sooner.</p>
-  <p>Once a player joins in, tap them to hear them alone.</p>
+  <p>One Hindi song, six tries. You always get the composer. Every skip or wrong guess gives you the next cue:</p>
+  <ol><li><b>Year</b>, to within a few years</li><li><b>Beats</b> and bass</li><li><b>Singer</b></li><li><b>Band</b>: strings, keys, guitars and the rest</li><li><b>Movie</b>, or its stars if the song shares its name</li><li><b>Vocals</b></li></ol>
+  <p>A wrong guess is compared with the answer. <b>&#10003; Green</b> is a match, and for the year that means within 3 years. <b>~ Yellow</b> means some of the same singers. <b>&#10005; Plain</b> is no match.</p>
+  <p>Get the singer or movie green early and that step drops out, so the next cue comes sooner. Tap a player on stage to hear them alone.</p>
   <button class="btn" data-x>Start</button></dialog>
 <dialog id="dStats" aria-labelledby="hS"><h2 id="hS">Your stats</h2><div class="nums" id="nums"></div><div class="dist" id="dist"></div><button class="btn" data-x>Close</button></dialog>
 
@@ -373,37 +372,39 @@ async function load(){
     await new Promise(r=>setTimeout(r,80));if(me!==job)return;state='retry';btn();$('line').textContent=e.message==='changed'?"Apple has changed this clip, so it can't be split. Try Unlimited.":walled?"This preview blocks song clips. Open the game from its web address in Safari or Chrome.":"Can't reach the clip. Check your connection and try again."}
 }
 const line=()=>{const C=clues(),now=C.seq[Math.min(G.g.length,TRIES-1)];if(state==='retry'||state==='load'&&stage()>=0)return;
-  $('line').textContent=solo>=0?['Only the beat','Only the bass','Only the band','Only the voice'][solo]:G.done?'Everyone together':{c:'First clue: the composer',s:'Next clue: the singer',f:'Next clue: the film',b:'Beat and bass',d:'The band joins in',v:'The curtain is up',t:'New clue: the first letters'}[now]};
+  $('line').textContent=solo>=0?['Only the beat','Only the bass','Only the band','Only the voice'][solo]:G.done?'Everyone together':{y:'First clue: roughly when',b:'Here are the beats',s:'New clue: the singer',d:'The band joins in',f:'New clue: the movie',v:'Vocals: the curtain is up',t:'New clue: the first letters'}[now]};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-const KEYS=['c','s','f'],SKIP={c:'show composer',s:'show singer',f:'show film',b:'start the beat',d:'add the band',v:'add the voice',t:'show letters'},TAB={b:'Beat',d:'Band',v:'Voice',t:'Letters'},names=x=>x.split(', ');
+const ORDER=['y','b','s','d','f','v'],KEYS=['s','f'],SKIP={b:'add the beats',s:'show singer',d:'add the band',f:'show movie',v:'add the vocals',t:'show letters'},TAB={y:'Year',b:'Beats',s:'Singer',d:'Band',f:'Movie',v:'Vocals',t:'Letters'},names=x=>x.split(', ');
 // songs that share a name with their film: naming the film would be naming the song, so the clue is who is in it
 const STARS={'Kal Ho Naa Ho':'Shah Rukh Khan\nPreity Zinta',Pathaan:'Shah Rukh Khan\nDeepika Padukone',Rangeela:'Aamir Khan\nUrmila Matondkar',Dhoom:'Abhishek Bachchan\nJohn Abraham',Baazigar:'Shah Rukh Khan\nKajol','Aashiq Banaya Aapne':'Emraan Hashmi\nTanushree Dutta','Rang De Basanti':'Aamir Khan\nSiddharth',Dangal:'Aamir Khan\nFatima Sana Shaikh','Disco Dancer':'Mithun Chakraborty','Main Khiladi Tu Anari':'Akshay Kumar\nSaif Ali Khan','Kuch Kuch Hota Hai':'Shah Rukh Khan\nKajol','Rock On!!':'Farhan Akhtar\nArjun Rampal','Dil To Pagal Hai':'Shah Rukh Khan\nMadhuri Dixit',Saagar:'Rishi Kapoor\nDimple Kapadia'};
 const TITLED={'Kal Ho Naa Ho':1,'Jhoome Jo Pathaan':1,'Rangeela Re':1,'Dhoom Machale':1,'Baazigar O Baazigar':1,'Aashiq Banaya Aapne':1,'Rang De Basanti':1,Dangal:1,'I Am a Disco Dancer':1,'Main Khiladi Tu Anari':1,'Kuch Kuch Hota Hai':1,'Rock On':1,'Dil To Pagal Hai':1,'Saagar Kinare':1};
 const film=s=>s.f.replace(/ \((album|single)\)/,''),filmTile=s=>s.t===film(s)&&/\(album\)/.test(s.f)?'A pop album, not a film':/\(album\)/.test(s.f)?'Album: '+film(s):/\(single\)/.test(s.f)?'A single, not a film':s.f;
 const short=(x,n=2)=>{const a=names(x);return a.slice(0,n).join('\n')+(a.length>n?'\n+'+(a.length-n)+' more':'')};
-// compare a guess with the answer: y all the same, p some names shared, n none
-function cmp(a,b){const o={},set=k=>{const A=names(a[k]),B=names(b[k]),c=A.filter(x=>B.includes(x));o[k]=!c.length?'n':c.length===A.length&&A.length===B.length?'y':'p';o[k+'x']=c};set('c');set('s');o.f=a.f===b.f&&a.y===b.y?'y':'n';return o}
-// the cue for each try, in order: any clue the player has not already earned, then the music, then letters
-function clues(h=G.g){const got={c:'',s:'',f:''},part={c:new Set,s:new Set},seq=[];let heard=0;
-  const next=()=>KEYS.find(k=>got[k]!=='y'&&got[k]!=='c')||(heard<3?'bdv'[heard]:'t'),give=()=>{const k=next();if(k in got)got[k]='c';else if(k!=='t')heard++;seq.push(k)};
-  give();h.forEach((g,j)=>{if(g>=0){const r=cmp(S[g],G.song);for(const k of KEYS)if(got[k]!=='y'&&got[k]!=='c'){if(r[k]==='y')got[k]='y';else if(r[k]==='p'){got[k]='p';r[k+'x'].forEach(x=>part[k].add(x))}}}if(j<TRIES-1)give()});
+// the year clue is a 7-year window (give or take 3); the real year is not always in the middle, or the middle would be the answer
+const NEAR=3,window7=s=>{const m=Math.min(2026-NEAR,s.y+(s.id*31%7)-NEAR);return m-NEAR+'\u2013'+(m+NEAR)};
+// compare a guess with the answer: y match, p some singers shared, n no match
+function cmp(a,b){const A=names(a.s),B=names(b.s),c=A.filter(x=>B.includes(x));return{y:Math.abs(a.y-b.y)<=NEAR?'y':'n',s:!c.length?'n':c.length===A.length&&A.length===B.length?'y':'p',sx:c,f:a.f===b.f&&a.y===b.y?'y':'n'}}
+// the cue for each try, in ORDER, leaving out the singer or movie once a guess has earned it; a spare try shows letters
+function clues(h=G.g){const got={y:'c',s:'',f:''},part=new Set,seq=[],used=new Set;let heard=0;
+  const next=()=>ORDER.find(k=>!used.has(k)&&got[k]!=='y')||'t',give=()=>{const k=next();used.add(k);if(k==='s'||k==='f')got[k]='c';if('bdv'.includes(k))heard++;seq.push(k)};
+  give();h.forEach((g,j)=>{if(g>=0){const r=cmp(S[g],G.song);for(const k of KEYS)if(got[k]!=='y'&&got[k]!=='c'){if(r[k]==='y')got[k]='y';else if(r[k]==='p'){got[k]='p';r.sx.forEach(x=>part.add(x))}}}if(j<TRIES-1)give()});
   return{got,part,seq,heard,next:next()}}
 function draw(){
-  const k=G.g.length,s=G.song,st=stage(),C=clues(),plan=clues([...G.g,...Array(TRIES).fill(-1)].slice(0,TRIES)).seq;let nc=0;
-  $('steps').replaceChildren(...plan.map((q,j)=>{const n=TAB[q]||'Clue '+ ++nc,li=el('li',null,j<k?(G.won&&j===k-1?'hit':G.g[j]<0?'skip':'miss'):j===k&&!G.done?'now':'');li.append(el('i'),n);return li}));
-  $('yr').textContent=s.y;$('which').textContent=mode==='d'?'No. '+G.n:'';
+  const k=G.g.length,s=G.song,st=stage(),C=clues(),plan=clues([...G.g,...Array(TRIES).fill(-1)].slice(0,TRIES)).seq;
+  $('steps').replaceChildren(...plan.map((q,j)=>{const n=TAB[q],li=el('li',null,j<k?(G.won&&j===k-1?'hit':G.g[j]<0?'skip':'miss'):j===k&&!G.done?'now':'');li.append(el('i'),n);return li}));
+  $('byline').hidden=G.done;$('by').textContent=s.c;$('which').textContent=mode==='d'?'No. '+G.n:'';
   [0,1,2,3].forEach(j=>{const e=$('m'+(j+1)),on=NEED[j]<=st;e.classList.toggle('off',!on);e.classList.toggle('dim',on&&solo>=0&&solo!==j);e.setAttribute('aria-disabled',!on);e.setAttribute('aria-pressed',solo===j)});
   $('m4').classList.toggle('open',st>=2);
-  const stars=TITLED[s.t]&&STARS[film(s)],full={c:short(s.c,3),s:short(s.s),f:C.got.f==='c'&&stars||filmTile(s)};$('info').hidden=G.done;
+  const stars=TITLED[s.t]&&STARS[film(s)],full={y:window7(s),s:short(s.s),f:C.got.f==='c'&&stars||filmTile(s)};$('info').hidden=G.done;
   $('bar').hidden=st<0;$('wait').hidden=st>=0;$('wait').textContent='Music starts on try '+(plan.indexOf('b')+1);
-  $('info').replaceChildren(...KEYS.map(q=>{const g=C.got[q],d=el('div',null,g);d.append(el('small',{c:'Composer',s:'Singer',f:C.got.f==='c'&&stars?'Film with':'Film'}[q]),el('b',g==='y'||g==='c'?(g==='y'?'\u2713 ':'')+full[q]:g==='p'?'~ '+[...C.part[q]].join('\n')+'\nand others':'?'));return d}));
-  const X=$('boxes');nl=C.seq.filter(q=>q==='t').length;X.hidden=G.done||!nl;if(!X.hidden){X.setAttribute('aria-label','Title: '+s.t.split(/\s+/).map(w=>w.slice(0,nl)+', '+w.replace(/[^\p{L}\d]/gu,'').length+' letters').join('; '));X.replaceChildren(...s.t.split(/\s+/).map(w=>{const o=el('span');[...w.replace(/[^\p{L}\d]/gu,'')].forEach((c,j)=>o.append(el('i',j<nl?c.toUpperCase():'',j<nl?'on':'')));return o}))}
+  $('info').replaceChildren(...['y','s','f'].map(q=>{const g=C.got[q],d=el('div',null,g);d.append(el('small',{y:'Year',s:'Singer',f:C.got.f==='c'&&stars?'Movie with':'Movie'}[q]),el('b',g==='y'||g==='c'?(g==='y'?'\u2713 ':'')+full[q]:g==='p'?'~ '+[...C.part].join('\n')+'\nand others':'?'));return d}));
+  const X=$('boxes'),nl=C.seq.filter(q=>q==='t').length;X.hidden=G.done||!nl;if(!X.hidden){X.setAttribute('aria-label','Title: '+s.t.split(/\s+/).map(w=>w.slice(0,nl)+', '+w.replace(/[^\p{L}\d]/gu,'').length+' letters').join('; '));X.replaceChildren(...s.t.split(/\s+/).map(w=>{const o=el('span');[...w.replace(/[^\p{L}\d]/gu,'')].forEach((c,j)=>o.append(el('i',j<nl?c.toUpperCase():'',j<nl?'on':'')));return o}))}
   $('f').hidden=G.done;$('skip').textContent=k>=TRIES-1?'Give up':'Skip: '+SKIP[C.next];
   $('log').replaceChildren(...G.g.flatMap((g,j)=>{if(g<0||(G.won&&j===k-1))return[];const a=S[g],r=cmp(a,s),li=el('li'),c=el('div',null,'cmp');li.append(el('p',a.t));
-    for(const[q,v]of[['c',short(a.c)],['s',short(a.s)],['f',film(a)]]){const t=el('span',{y:'\u2713 ',p:'~ ',n:'\u2715 '}[r[q]]+v,r[q]);t.setAttribute('aria-label',{c:'Composer',s:'Singer',f:'Film'}[q]+' '+v+': '+{y:'match',p:'some in common',n:'no match'}[r[q]]);c.append(t)}li.append(c);return li}).reverse());
+    for(const[q,v]of[['y',String(a.y)],['s',short(a.s)],['f',film(a)]]){const t=el('span',{y:'\u2713 ',p:'~ ',n:'\u2715 '}[r[q]]+v,r[q]);t.setAttribute('aria-label',{y:'Year',s:'Singer',f:'Movie'}[q]+' '+v+': '+{y:'match',p:'some in common',n:'no match'}[r[q]]);c.append(t)}li.append(c);return li}).reverse());
   const E=$('end');E.hidden=!G.done;
   if(G.done){
-    const H=C.seq.slice(0,k).filter(q=>'bdv'.includes(q)).length;$('verdict').textContent=!G.won?'Not this time':k===1?'Kya baat! One clue and no music':['Wah! Got it without hearing a note','Shabash! Got it from the beat','Bahut khoob! Got it from the band','Got it from the voice'][H];
+    const H=C.seq.slice(0,k).filter(q=>'bdv'.includes(q)).length;$('verdict').textContent=!G.won?'Not this time':['Kya baat! Not a note heard','Shabash! Got it from the beats','Bahut khoob! Got it from the band','Got it from the vocals'][H];
     $('aT').textContent=s.t;$('aF').textContent=(/\(album\)/.test(s.f)?'Album: ':'')+s.f.replace(/ \((album|single)\)/,'')+', '+s.y;$('aS').textContent=s.s+(s.c&&s.c!==s.s?'. Music: '+s.c:'');
     if(s.art){const im=new Image;im.alt='';im.src=s.art;im.onload=()=>G.song===s&&$('art').replaceChildren(im)}$('art').replaceChildren();
     $('am').href=s.u;$('next').textContent=mode==='d'?'Play unlimited':'Next song';count()}
@@ -419,14 +420,16 @@ function play(i){
 
 /* ---------- guessing: spelling of Hindi in English varies, so match loosely ---------- */
 const norm=s=>{s=s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9 ]/g,'');for(const[a,b]of[['aa','a'],['ee','i'],['oo','u'],['w','v'],['ph','f'],['kh','k'],['th','t'],['dh','d'],['bh','b'],['gh','g'],['ch','c'],['sh','s'],['z','j'],['y','i'],['ei','e'],['ai','e']])s=s.replaceAll(a,b);return s.replace(/(.)\1+/g,'$1').replace(/h\b/g,'').replace(/\s+/g,' ').trim()};
-S.forEach(s=>{s.nt=norm(s.t);s.nf=norm(s.f.replace(/ \(.*/,''));s.nx=' '+s.nt+' '+s.nf+' '+norm(s.s)+' '+norm(s.c)});
+S.forEach(s=>{s.nt=norm(s.t)});
 let list=[],cur=0;
-function find(q){const n=norm(q);if(!n)return[];const w=n.split(' '),j=n.replace(/ /g,'');
-  return S.map(s=>{let r=0;if(s.nt===n)r=9;else if(s.nt.startsWith(n)||s.nt.replace(/ /g,'').startsWith(j))r=8;else if((' '+s.nt).includes(' '+n))r=7;else if(s.nf.startsWith(n))r=6;else if(s.nt.replace(/ /g,'').includes(j)&&j.length>2)r=5;else if(w.every(x=>s.nx.includes(' '+x)))r=4;return[r,s]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].t.localeCompare(b[1].t)).slice(0,30).map(x=>x[1])}
+function find(q){const n=norm(q);if(!n)return[];const w=n.split(' '),j=n.replace(/ /g,''),seen=new Set;
+  return S.map(s=>{const sq=s.nt.replace(/ /g,'');let r=0;if(s.nt===n)r=9;else if(s.nt.startsWith(n)||sq.startsWith(j))r=8;else if((' '+s.nt).includes(' '+n))r=7;else if(sq.includes(j)&&j.length>2)r=5;else if(w.every(x=>(' '+s.nt).includes(' '+x)))r=4;return[r,s]})
+    .filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].t.localeCompare(b[1].t)).map(x=>x[1]).filter(s=>!seen.has(s.t)&&seen.add(s.t)).slice(0,30)}
 function opts(show){const o=$('opts');o.hidden=!show;$('q').setAttribute('aria-expanded',!!show);if(!show){$('q').removeAttribute('aria-activedescendant');return}
-  o.replaceChildren(...(list.length?list.map((s,j)=>{const li=el('li',s.t);li.id='o'+j;li.setAttribute('role','option');li.setAttribute('aria-selected',j===cur);li.append(el('small',s.f.replace(/ \((album|single)\)/,'')+', '+s.y));li.onpointerdown=e=>e.preventDefault();li.onclick=()=>choose(s);return li}):[el('li','Not in the song list. Try another spelling, or the film.','no')]));
+  o.replaceChildren(...(list.length?list.map((s,j)=>{const li=el('li',s.t);li.id='o'+j;li.setAttribute('role','option');li.setAttribute('aria-selected',j===cur);li.onpointerdown=e=>e.preventDefault();li.onclick=()=>choose(s);return li}):[el('li','Not in the song list. Try another spelling.','no')]));
   if(list.length){$('q').setAttribute('aria-activedescendant','o'+cur);$('o'+cur).scrollIntoView({block:'nearest'})}}
-function choose(s){pick=s;$('q').value=s.t;$('go').disabled=false;opts(false)}
+function choose(s){pick=G.song.t===s.t?G.song:s;   // two songs can share a name
+  $('q').value=s.t;$('go').disabled=false;opts(false)}
 function clearGuess(){pick=null;$('q').value='';$('go').disabled=true;opts(false)}
 $('q').oninput=()=>{pick=null;$('go').disabled=true;cur=0;list=find($('q').value);opts($('q').value.trim())};
 $('q').onfocus=()=>{if($('q').value&&!pick){list=find($('q').value);opts(true)}};$('q').onblur=()=>opts(false);
@@ -452,7 +455,7 @@ $('next').onclick=()=>{if(mode==='d'){if(db.u?.done)db.u=null;open('u')}else{fre
 $('era').onchange=()=>{fresh();solo=-1;draw();load()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&srcs)stop()});
 window.bandish={get G(){return G},get parts(){return parts},get state(){return state}};
-open('d');if(db.help!==3){db.help=3;save();help()}
+open('d');if(db.help!==4){db.help=4;save();help()}
 }
 </script>
 </body>
